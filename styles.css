@@ -117,7 +117,10 @@ kbd {padding:4px 9px;box-shadow:0 2px;border-width:2px;background:#fffdf4}
   .stop img,.stop svg {height:37px}
   .brick {width:68px;height:18px}
   .tag {font-size:12px;border-width:2px}
-  #toast {bottom:auto;top:1%;width:90%;max-width:430px}
+  /* Let the reward use the counter space while keeping Reset available. */
+  .game:has(#toast:not(:empty)) .hud {visibility:hidden}
+  #toast {left:5%;right:calc(5% + 110px);translate:none;bottom:2%;max-width:none;
+    font-size:14px;line-height:1.3;text-wrap:balance;z-index:2}
 }
 @media(max-width:740px),(pointer:coarse){
   .bar .group {display:none}
@@ -149,6 +152,7 @@ kbd {padding:4px 9px;box-shadow:0 2px;border-width:2px;background:#fffdf4}
   .credential > a:last-child {margin:0}
   .hud,footer,.reset {font-size:13px}
   .hud,.reset {bottom:5%}
+  #toast {right:calc(5% + 94px);font-size:13px;padding:6px 8px;line-height:1.25}
   main {margin:45px auto}
   dialog {padding:16px}
   dialog h2 {font-size:24px}
