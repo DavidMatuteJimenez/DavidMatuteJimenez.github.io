@@ -1,23 +1,29 @@
-# David’s portfolio
+# David Matute-Jimenez
 
-Open this entire folder in VS Code. Double-click index.html in Finder for an offline preview.
+[Explore my portfolio](https://davidmatutejimenez.github.io/) · [Professional view](https://davidmatutejimenez.github.io/?view=professional) · [Résumé (PDF)](resume.pdf)
 
-## Run on your Mac
+I’m David, a cybersecurity graduate with a background in computer science. I’m especially interested in how analysts piece together what happened during a security incident and how AI can help them make decisions.
 
-With Python 3 installed, choose Terminal → Run Task → Start portfolio on localhost in VS Code. Open http://127.0.0.1:8000 in your browser. Stop the task with Control+C in the terminal.
+[![David Matute-Jimenez’s pixel art portfolio, with a trail of coins beside a mountain lake](preview.png)](https://davidmatutejimenez.github.io/)
 
-Alternatively, run this in the VS Code terminal from this folder.
+## A few projects to start with
 
-    python3 -m http.server 8000 --bind 127.0.0.1
+- **Wazuh detection lab** — I wrote a rule that connects a series of failed SSH logins to a successful login from the same IP address.
+- **Incident response research** — I built a web application for a University at Albany study on when people accept or override an AI assistant’s risk assessment.
+- **Synthetic image attribution** — My team studied how common image edits affect a model’s ability to identify which AI generator created an image.
 
-## Editing
+## Exploring the site
 
-- Open index.html. Use Option+Shift+F to format the document for easier editing.
-- Search for “Hi, I’m David” for the introduction, “<section id=projects>” for the eleven projects, or “CompTIA” for certifications.
-- The style block controls colors and layout. The script block handles the game and navigation panels.
-- Keep the PNG files alongside index.html. The page uses them for both landscapes, the title, character, landmarks and coins.
-- Keep CompTIA-Network-Plus.pdf and CompTIA-Security-Plus.pdf next to index.html. The original PDFs contain credential identifiers and verification codes. Review them before publishing publicly.
-- Replace resume.pdf with another PDF of the same name to update the resume.
-- Save with Command+S and refresh the browser with Command+R.
+Click or tap a block, or move with the arrow keys and press Space to jump underneath it. Enter opens the nearest section and Escape closes it. Collect all five coins for a hint about my favorite soccer team.
 
-Local edits do not change the hosted copy. The resume includes personal contact details. Review those before sharing the folder or publishing it.
+You can also scroll through everything or use the professional view. Both views share the same projects, experience, skills and credentials.
+
+## Running locally
+
+The site uses HTML, CSS and vanilla JavaScript. From the repository folder, run
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [localhost on port 8000](http://127.0.0.1:8000/). Edit the content in `index.html`, styling in `styles.css` and interactions in `portfolio.js`. GitHub Pages serves the site from the root of `main`.
