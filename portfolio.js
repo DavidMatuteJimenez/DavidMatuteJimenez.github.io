@@ -229,7 +229,9 @@ const sky = byId('scenery');
 const scene = sky.getContext('2d');
 const sprite = player.querySelector('canvas').getContext('2d');
 const original = new Image();
-original.src = 'me.png';
+original.src = 'me.png?v=portrait';
+const jersey = new Image();
+jersey.src = 'jersey.png';
 function measure() {
   if (isPro()) return;
   width = game.clientWidth;
@@ -310,34 +312,35 @@ function drawPlayer(t) {
   const walking = Math.abs(vx) > 2 && grounded && motion;
   const step = walking ? Math.round(Math.sin(t/57)) : 0;
   const lift = motion && grounded && !walking && t%2900<950 ? 1 : 0;
-  sprite.clearRect(0,0,20,28);
+  const outfit = score === coins.length && jersey.naturalWidth ? jersey : original;
+  sprite.clearRect(0,0,40,56);
   sprite.imageSmoothingEnabled = false;
-  const top = 8-lift;
-  sprite.drawImage(original,0,0,16,17,2,top,16,17);
+  const top = 16-lift;
+  sprite.drawImage(outfit,0,0,32,35,4,top,32,35);
+  // Animate each foot independently, keeping the planted foot at the brick edge.
+  const stride = step*2;
+  sprite.drawImage(outfit,8,34,8,6,12-stride,50-(step>0?2:0),8,6);
+  sprite.drawImage(outfit,16,34,9,6,20+stride,50-(step<0||!grounded?2:0),9,6);
   function rect(color,...args) { sprite.fillStyle=color; sprite.fillRect(...args); }
-  const ink = '#182444', skin = '#eea26a';
-  if (motion && t%4050<135) rect(ink,8,top+6,6,1);
-  if (lift) rect(ink,5,24,9,1);
-  sprite.drawImage(original,3,17,4,3,5-step,25-(step>0?1:0),4,3);
-  sprite.drawImage(original,7,17,6,3,9+step,25-(step<0||!grounded?1:0),6,3);
-  if (walking) {
-    rect(ink,5+step,top+13,3,3);
-    rect(skin,5+step,top+14,2,1);
-    rect(skin,10-step,top+14,2,1);
-  }
-  if (score===coins.length) {
-    rect('#1644ae',5,top+11,9,5);
-    for(const col of [6,9,12]) rect('#b91544',col,top+11,2,5);
-    rect('#ffc74b',8,top+11,3,1);
-    rect(skin,4+step,top+14,2,2);
-    rect(skin,13-step,top+14,2,2);
+  const ink = '#111321';
+  if (motion && t%4050<135) {
+    for (const col of [15,25]) {
+      rect('#e9a675',col,top+14,4,3);
+      rect(ink,col,top+16,4,1);
+    }
   }
   if (visited.has('resume')) {
-    rect(ink,4,top-2,12,3);
-    rect(ink,1,top-3,18,2);
-    rect(ink,5,top-4,10,1);
-    rect('#f7c744',2,top-2,1,5);
-    rect('#f7c744',1,top+2,3,2);
+    const gold = '#ffd55b';
+    rect(ink,8,top-3,24,6);
+    rect('#202536',9,top-3,22,4);
+    for (let row=-4;row<=4;row++) {
+      const inset = Math.abs(row)*4;
+      rect(ink,1+inset,top-5+row,38-2*inset,1);
+      if (inset<16) rect(row<0?'#374056':'#202536',5+inset,top-5+row,30-2*inset,1);
+    }
+    rect(gold,4,top-5,2,10);
+    rect(ink,3,top+4,4,6);
+    rect(gold,4,top+4,2,5);
   }
   player.style.left = x+'%';
   player.style.transform = 'translateY('+(-y)+'px) scaleX('+direction+')';
