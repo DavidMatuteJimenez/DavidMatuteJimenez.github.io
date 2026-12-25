@@ -289,6 +289,7 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => keys.delete(e.code));
 window.addEventListener('blur', () => keys.clear());
 document.querySelectorAll('[data-key]').forEach(button => {
+  button.addEventListener('contextmenu', e => e.preventDefault());
   button.onpointerdown = e => {
     button.setPointerCapture(e.pointerId);
     press(button.dataset.key);
