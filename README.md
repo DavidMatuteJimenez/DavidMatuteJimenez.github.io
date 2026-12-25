@@ -14,7 +14,7 @@ I’m David, a cybersecurity graduate with a background in computer science. I�
 
 ## Exploring the site
 
-Click or tap a block, or move with the arrow keys and press Space to jump underneath it. Enter opens the nearest section and Escape closes it. Collect all five coins for a hint about my favorite soccer team.
+Move left and right with the arrow keys. Press ↑ (Jump) to land on a block, then jump across to the next one or walk off the edge. To open a section, stand underneath its block and press Space (Hit), or click or tap the block directly. Enter opens the nearest section and Escape closes it. Collect all five coins for a hint about my favorite soccer team.
 
 You can also scroll through everything or use the professional view. Both views share the same projects, experience, skills and credentials.
 

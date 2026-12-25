@@ -11,6 +11,7 @@ const keys = new Set();
 const visited = new Set();
 const hours = new Date().getHours();
 let sound = false, audio;
+let footing = null, hitTarget = null;
 let pending = 0, messageTimer, activeStop = 0;
 let x = 10, y = 0, vx = 0, vy = 0, direction = 1, score = 0;
 let width, height, unit, blocks = [], ground, lastFrame = 0;
@@ -149,7 +150,9 @@ function cancelPending() {
   game.querySelectorAll('.prize').forEach(el => el.remove());
 }
 function openPanel(id, notice = '') {
-  y = vy = vx = 0;
+  hitTarget = null;
+  y = footing?.surface ?? 0;
+  vy = vx = 0;
   keys.clear();
   const panel = byId('panel');
   panel.replaceChildren(...Array.from(byId(id).children, entry => entry.cloneNode(true)));
@@ -210,6 +213,7 @@ document.querySelector('.reset').onclick = () => {
   cancelPending();
   keys.clear();
   visited.clear();
+  footing = hitTarget = null;
   x = 10; y = vx = vy = score = 0; direction = 1;
   stops.forEach(b => { b.classList.remove('visited'); b.removeAttribute('aria-label'); });
   coins.forEach(c => c.image.hidden = false);
@@ -234,24 +238,36 @@ function measure() {
   ground = height * .83;
   sky.width = Math.round(width / 2);
   sky.height = Math.round(height / 2);
+  const standingOn = footing?.button;
   blocks = stops.map(button => {
     const brick = button.querySelector('.brick').getBoundingClientRect();
     const box = game.getBoundingClientRect();
     return {button, center:brick.left + brick.width/2 - box.left,
-      half:brick.width/2, gap:ground - (brick.bottom-box.top-game.clientTop) - 20*unit};
+      half:brick.width/2, surface:ground - (brick.top-box.top-game.clientTop),
+      gap:ground - (brick.bottom-box.top-game.clientTop) - 20*unit};
   });
+  footing = blocks.find(b => b.button === standingOn) ?? null;
+  if (footing) y = footing.surface;
   if (reduced.matches) scenery(0);
 }
 new ResizeObserver(measure).observe(game);
-function jump() {
-  if (y>0 || vy>0 || pending) return;
-  const peak = Math.max(55,...blocks.map(b => b.gap+14));
+// Up passes through a platform. A stationary Space jump can strike its underside.
+function jump(through = false) {
+  if ((!footing && (y > 0 || vy > 0)) || pending || !blocks.length) return;
+  const highest = Math.max(...blocks.map(b => b.surface));
+  const fromBlock = Boolean(footing);
+  const gap = highest - y;
+  const peak = fromBlock ? Math.max(height * .095, gap + height * (gap > height * .12 ? .035 : .08))
+                         : highest + height * .045;
+  const overhead = blocks.find(b => Math.abs(b.center - x*width/100) <= b.half + unit*3);
+  hitTarget = !through && !fromBlock && !keys.size ? overhead?.button : null;
+  footing = null;
   vy = Math.sqrt(2*gravity()*peak);
   effect(270,640);
 }
 function gravity() { return height*3.7; }
 function press(key) {
-  if (key === 'Space') jump();
+  if (key === 'ArrowUp' || key === 'Space') jump(key === 'ArrowUp');
   else {
     vx = key === 'ArrowRight' ? 12 : -12;
     keys.add(key);
@@ -261,11 +277,11 @@ window.addEventListener('keydown', e => {
   if (dialog.open || isPro() || pending || e.altKey || e.ctrlKey || e.metaKey ||
       game.getBoundingClientRect().bottom < height*.6) return;
   const arrow = ['ArrowLeft','ArrowRight'].includes(e.code);
-  if (!arrow && e.target.closest('button, a, summary')) return;
-  if (arrow || e.code === 'Space' || e.code === 'Enter') {
+  if (!arrow && e.code !== 'ArrowUp' && e.target.closest('button, a, summary')) return;
+  if (arrow || e.code === 'ArrowUp' || e.code === 'Space' || e.code === 'Enter') {
     e.preventDefault();
     if (e.repeat) return;
-    if (arrow) document.activeElement.blur();
+    if (arrow || e.code === 'ArrowUp') document.activeElement.blur();
     if (e.code === 'Enter') activate(stops[activeStop]);
     else press(e.code);
   }
@@ -280,7 +296,7 @@ document.querySelectorAll('[data-key]').forEach(button => {
   button.onlostpointercapture = () => keys.delete(button.dataset.key);
   button.onclick = e => {
     if (e.detail !== 0) return;
-    if (button.dataset.key === 'Space') jump();
+    if (['Space','ArrowUp'].includes(button.dataset.key)) press(button.dataset.key);
     else x = Math.min(95,Math.max(5,x+(button.dataset.key==='ArrowLeft'?-3:3)));
   };
 });
@@ -289,9 +305,10 @@ document.querySelectorAll('[data-key]').forEach(button => {
 function drawPlayer(t) {
   if (!original.naturalWidth) return;
   const motion = !reduced.matches;
-  const walking = Math.abs(vx) > 2 && !y && motion;
+  const grounded = y === 0 || Boolean(footing);
+  const walking = Math.abs(vx) > 2 && grounded && motion;
   const step = walking ? Math.round(Math.sin(t/57)) : 0;
-  const lift = motion && !y && !walking && t%2900<950 ? 1 : 0;
+  const lift = motion && grounded && !walking && t%2900<950 ? 1 : 0;
   sprite.clearRect(0,0,20,28);
   sprite.imageSmoothingEnabled = false;
   const top = 8-lift;
@@ -301,7 +318,7 @@ function drawPlayer(t) {
   if (motion && t%4050<135) rect(ink,8,top+6,6,1);
   if (lift) rect(ink,5,24,9,1);
   sprite.drawImage(original,3,17,4,3,5-step,25-(step>0?1:0),4,3);
-  sprite.drawImage(original,7,17,6,3,9+step,25-(step<0||y?1:0),6,3);
+  sprite.drawImage(original,7,17,6,3,9+step,25-(step<0||!grounded?1:0),6,3);
   if (walking) {
     rect(ink,5+step,top+13,3,3);
     rect(skin,5+step,top+14,2,1);
@@ -366,17 +383,35 @@ function physics(dt) {
   const px = x*width/100, oldY=y;
   y = Math.max(0, y+vy*dt-gravity()*dt*dt/2);
   vy = y===0 ? 0 : vy-gravity()*dt;
+  // Catch the feet as they cross a brick from above, including on slow frames.
+  footing = null;
+  if (vy <= 0) {
+    hitTarget = null;
+    for (const block of blocks) {
+      if (oldY >= block.surface && y <= block.surface &&
+          Math.abs(px-block.center) <= block.half + unit*3) {
+        footing = block;
+        y = block.surface;
+        vy = 0;
+        break;
+      }
+    }
+  }
   let closest = Infinity;
   blocks.forEach(({center,half,gap,button},i) => {
     const distance=Math.abs(px-center);
     if(distance<closest) {closest=distance; activeStop=i;}
-    if(!pending && y>oldY && oldY<=gap && y>=gap && distance<half+unit*4) {
+    if(hitTarget === button && !pending && y>oldY && oldY<=gap && y>=gap && distance<half+unit*4) {
+      hitTarget = null;
       y=gap;
       vy=-40;
       activate(button);
     }
   });
-  stops.forEach((button,i) => button.classList.toggle('near', i===activeStop));
+  stops.forEach((button,i) => {
+    button.classList.toggle('near', i===activeStop);
+    button.classList.toggle('occupied', button === footing?.button);
+  });
   for (const {position,image} of coins) {
     if (image.hidden || Math.abs(position-x)*width/100 > unit*7 || y>height*.055) continue;
     image.hidden=true;
